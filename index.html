@@ -1373,6 +1373,12 @@ html[data-theme="dark"] .fl-bar i { border-right-color: #15242e; }
 html[data-theme="dark"] .fl-in { border-color: #40494e; }
 .lb-ld,.lb-td{pointer-events:none}
 
+/* Bonne réponse trouvée après une erreur : texte en orange (pour ne pas la confondre avec une réponse fausse) */
+.qz-fb.late { border-left-color: #e07a1f; color: #b45309; }
+.qz-fb.late b.res { color: #b45309; }
+html[data-theme="dark"] .qz-fb.late { color: #ffb15c; }
+html[data-theme="dark"] .qz-fb.late b.res { color: #ffb15c; }
+
 /* ===== Ajouts du socle (tuiles génériques, nombre de pages variable) ===== */
 .tile-ico { display: grid; place-items: center; font-size: 3.4rem; padding: 1.2rem 0; background: #eef4f7; border-bottom: 1px solid var(--border-color); }
 html[data-theme="dark"] .tile-ico { background: #1b2f3b; }
@@ -2476,7 +2482,7 @@ Engine.brick('quiz', cfg => {
           $('.opts', h).appendChild(b);
         });
         const fb = $('.qz-fb', h);
-        if (x.done) { fb.hidden = false; fb.className = 'qz-fb ' + (x.ok ? 'ok' : 'ko'); fb.innerHTML = (x.ok ? '<b class="res">✔ Bravo !</b> ' : `<b class="res">✔ C'est la bonne réponse, trouvée après ${t} erreur${t > 1 ? 's' : ''} (pas de point).</b> `) + `Bonne réponse : <b>${esc(it.opts[it.ans])}</b>. ${it.exp || ''}`; }
+        if (x.done) { fb.hidden = false; fb.className = 'qz-fb ' + (x.ok ? 'ok' : 'late'); fb.innerHTML = (x.ok ? '<b class="res">✔ Bravo !</b> ' : `<b class="res">✔ C'est la bonne réponse, trouvée après ${t} erreur${t > 1 ? 's' : ''} (pas de point).</b> `) + `Bonne réponse : <b>${esc(it.opts[it.ans])}</b>. ${it.exp || ''}`; }
         else if (t) { fb.hidden = false; fb.className = 'qz-fb ko'; fb.innerHTML = '<b class="res">✘ Réponse fausse.</b> Essaie une autre réponse (le point ne sera pas attribué).'; }
       }
       /* --- choisir un mot-clé dans une liste --- */
@@ -2486,7 +2492,7 @@ Engine.brick('quiz', cfg => {
         const fb = $('.qz-fb', h);
         if (x.value) {
           fb.hidden = false;
-          if (x.ok) { fb.className = 'qz-fb ' + (x.first ? 'ok' : 'ko'); fb.innerHTML = `<b class="res">✔ Oui : ${esc(it.a)}.</b> ${it.exp || ''}` + (x.first ? '' : ' (pas de point : la première réponse était fausse)'); }
+          if (x.ok) { fb.className = 'qz-fb ' + (x.first ? 'ok' : 'late'); fb.innerHTML = `<b class="res">✔ Oui : ${esc(it.a)}.</b> ${it.exp || ''}` + (x.first ? '' : ' (pas de point : la première réponse était fausse)'); }
           else { fb.className = 'qz-fb ko'; fb.innerHTML = `<b class="res">✘ Réponse fausse :</b> ce n'est pas « ${esc(x.value)} ». Change ta réponse (le point ne sera pas attribué).`; }
         }
         $('select', h).addEventListener('change', e => {
@@ -2535,7 +2541,7 @@ Engine.brick('quiz', cfg => {
           });
           $('.ord-pool', h).appendChild(b);
         });
-        if (x.done) { const fb = $('.qz-fb', h); fb.hidden = false; fb.className = 'qz-fb ' + (x.ok ? 'ok' : 'ko'); fb.innerHTML = (x.ok ? '<b class="res">✔ Bravo !</b> ' : `<b class="res">✔ Ordre trouvé après ${x.errors} erreur${x.errors > 1 ? 's' : ''} (pas de point).</b> `) + (it.exp || ''); }
+        if (x.done) { const fb = $('.qz-fb', h); fb.hidden = false; fb.className = 'qz-fb ' + (x.ok ? 'ok' : 'late'); fb.innerHTML = (x.ok ? '<b class="res">✔ Bravo !</b> ' : `<b class="res">✔ Ordre trouvé après ${x.errors} erreur${x.errors > 1 ? 's' : ''} (pas de point).</b> `) + (it.exp || ''); }
       }
       /* --- réponse courte --- */
       function renderShort(s, h) {
@@ -2543,7 +2549,7 @@ Engine.brick('quiz', cfg => {
         if (!x.tries) x.tries = [];
         h.innerHTML = `<div class="qz-q">${it.q}</div><form class="short-form"><input type="text" class="short-in" autocomplete="off" aria-label="Ta réponse" ${x.done ? 'disabled' : ''} value="${x.done ? esc(x.value || '') : ''}"><button type="submit" class="hbtn primary" ${x.done ? 'disabled' : ''}>Valider</button><button type="button" class="hbtn short-giveup" ${x.done ? 'hidden' : ''}>Voir la réponse</button></form><div class="qz-fb" hidden></div>`;
         const fb = $('.qz-fb', h);
-        if (x.done) { fb.hidden = false; fb.className = 'qz-fb ' + (x.ok ? 'ok' : 'ko'); fb.innerHTML = (x.ok ? '<b class="res">✔ Bravo !</b> ' : x.gave ? '<b class="res">Réponse donnée (pas de point).</b> ' : `<b class="res">✔ Bonne réponse après ${x.tries.length} erreur${x.tries.length > 1 ? 's' : ''} (pas de point).</b> `) + `Réponse attendue : <b>${esc(it.answers[0])}</b>. ${it.exp || ''}`; }
+        if (x.done) { fb.hidden = false; fb.className = 'qz-fb ' + (x.ok ? 'ok' : x.gave ? 'ko' : 'late'); fb.innerHTML = (x.ok ? '<b class="res">✔ Bravo !</b> ' : x.gave ? '<b class="res">Réponse donnée (pas de point).</b> ' : `<b class="res">✔ Bonne réponse après ${x.tries.length} erreur${x.tries.length > 1 ? 's' : ''} (pas de point).</b> `) + `Réponse attendue : <b>${esc(it.answers[0])}</b>. ${it.exp || ''}`; }
         else if (x.tries.length) { fb.hidden = false; fb.className = 'qz-fb ko'; fb.innerHTML = `<b class="res">✘ Ce n'est pas ça.</b> Essaie encore (le point ne sera pas attribué).${it.hint ? ' Indice : ' + it.hint : ''}`; }
         $('.short-form', h).addEventListener('submit', e => {
           e.preventDefault(); if (x.done) return;
@@ -2571,7 +2577,7 @@ Engine.brick('quiz', cfg => {
         };
         chips.addEventListener('click', e => { const b = e.target.closest('.lb-chip'); if (!b || b.disabled || x.done) return; pickL = pickL === +b.dataset.i ? null : +b.dataset.i; attempt(); });
         h.querySelectorAll('.lb-spot').forEach(g => { const go = () => { if (x.done || g.classList.contains('done')) return; pickS = pickS === +g.dataset.i ? null : +g.dataset.i; attempt(); }; g.addEventListener('click', go); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
-        if (x.done) { fb.hidden = false; fb.className = 'qz-fb ' + (x.ok ? 'ok' : 'ko'); fb.innerHTML = (x.ok ? '<b class="res">✔ Bravo !</b> ' : `<b class="res">✔ Schéma complété après ${x.errors} erreur${x.errors > 1 ? 's' : ''} (pas de point).</b> `) + (it.exp || ''); }
+        if (x.done) { fb.hidden = false; fb.className = 'qz-fb ' + (x.ok ? 'ok' : 'late'); fb.innerHTML = (x.ok ? '<b class="res">✔ Bravo !</b> ' : `<b class="res">✔ Schéma complété après ${x.errors} erreur${x.errors > 1 ? 's' : ''} (pas de point).</b> `) + (it.exp || ''); }
       }
       /* --- détective d'anachronismes : toucher ce qui n'a rien à faire dans la scène --- */
       function renderAnach(s, h) {
@@ -2592,7 +2598,7 @@ Engine.brick('quiz', cfg => {
           sc.appendChild(b);
         });
         if (!x.done && x.wrongs.length) { fb.hidden = false; fb.className = 'qz-fb ko'; fb.innerHTML = '<b class="res">✘ Celui-là existait bien à cette époque.</b> Cherche encore (le point ne sera pas attribué).'; }
-        if (x.done) { fb.hidden = false; fb.className = 'qz-fb ' + (x.ok ? 'ok' : 'ko'); fb.innerHTML = (x.ok ? '<b class="res">✔ Bravo, détective !</b> ' : `<b class="res">✔ Tous les intrus trouvés après ${x.errors} erreur${x.errors > 1 ? 's' : ''} (pas de point).</b> `) + it.objs.filter(o => o.bad).map(o => `<b>${esc(o.t)}</b> : ${o.why}`).join(' ') + ' ' + (it.exp || ''); }
+        if (x.done) { fb.hidden = false; fb.className = 'qz-fb ' + (x.ok ? 'ok' : 'late'); fb.innerHTML = (x.ok ? '<b class="res">✔ Bravo, détective !</b> ' : `<b class="res">✔ Tous les intrus trouvés après ${x.errors} erreur${x.errors > 1 ? 's' : ''} (pas de point).</b> `) + it.objs.filter(o => o.bad).map(o => `<b>${esc(o.t)}</b> : ${o.why}`).join(' ') + ' ' + (it.exp || ''); }
       }
       /* --- relier par des traits (glisser le doigt, ou toucher puis toucher) --- */
       function renderLink(s, h) {
@@ -2633,7 +2639,7 @@ Engine.brick('quiz', cfg => {
           const a = pick; clearPick(); const L = side === 'L' ? d.b : a, R = side === 'L' ? a : d.b; attempt(+L.dataset.i, +R.dataset.i);
         };
         box.addEventListener('pointerup', end); box.addEventListener('pointercancel', () => { drag = null; if (tmp) { tmp.remove(); tmp = null; } });
-        if (x.done) { fb.hidden = false; fb.className = 'qz-fb ' + (x.ok ? 'ok' : 'ko'); fb.innerHTML = (x.ok ? '<b class="res">✔ Bravo !</b> ' : `<b class="res">✔ Tout est relié après ${x.errors} erreur${x.errors > 1 ? 's' : ''} (pas de point).</b> `) + (it.exp || ''); }
+        if (x.done) { fb.hidden = false; fb.className = 'qz-fb ' + (x.ok ? 'ok' : 'late'); fb.innerHTML = (x.ok ? '<b class="res">✔ Bravo !</b> ' : `<b class="res">✔ Tout est relié après ${x.errors} erreur${x.errors > 1 ? 's' : ''} (pas de point).</b> `) + (it.exp || ''); }
       }
       /* --- curseur de frise : placer une date, note graduée (2 / 1 / 0) --- */
       function renderSlider(s, h) {
@@ -2644,7 +2650,7 @@ Engine.brick('quiz', cfg => {
         $('.sl-ok', h).addEventListener('click', () => {
           const v = +inp.value, d = Math.abs(v - it.ans); x.val = v; x.pts = d <= it.t1 ? 2 : d <= it.t2 ? 1 : 0; x.ok = x.pts === 2; x.done = true; renderSlider(s, h); onChange();
         });
-        if (x.done) { const d = Math.abs(x.val - it.ans); fb.hidden = false; fb.className = 'qz-fb ' + (x.pts === 2 ? 'ok' : 'ko'); fb.innerHTML = `<b class="res">${x.pts === 2 ? '✔ Très précis !' : x.pts === 1 ? '✔ Pas mal : tu es à ' + d + ' ans.' : '✘ Trop loin : ' + d + ' ans d\'écart.'}</b> Date réelle : <b>${it.ans}</b>. ${it.exp || ''} <b>(${x.pts} / 2)</b>`; }
+        if (x.done) { const d = Math.abs(x.val - it.ans); fb.hidden = false; fb.className = 'qz-fb ' + (x.pts === 2 ? 'ok' : x.pts === 1 ? 'late' : 'ko'); fb.innerHTML = `<b class="res">${x.pts === 2 ? '✔ Très précis !' : x.pts === 1 ? '✔ Pas mal : tu es à ' + d + ' ans.' : '✘ Trop loin : ' + d + ' ans d\'écart.'}</b> Date réelle : <b>${it.ans}</b>. ${it.exp || ''} <b>(${x.pts} / 2)</b>`; }
       }
       /* --- calcul de stockage : convertir, calculer, taper le résultat (la barre ne sert qu'à vérifier ensuite) --- */
       function renderFill(s, h) {
@@ -2659,7 +2665,7 @@ Engine.brick('quiz', cfg => {
           else { x.tries.push(v); x.val = inp.value; fb.hidden = false; fb.className = 'qz-fb ko'; fb.innerHTML = `<b class="res">✘ Ce n'est pas le bon résultat.</b> ${it.hint || 'Vérifie les unités : convertis tout dans la même unité avant de diviser.'} (le point ne sera pas attribué)`; onChange(); }
         };
         $('.fl-ok', h).addEventListener('click', go); inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-        if (x.done) { fb.hidden = false; fb.className = 'qz-fb ' + (x.ok ? 'ok' : 'ko'); fb.innerHTML = (x.ok ? '<b class="res">✔ Bravo !</b> ' : `<b class="res">✔ Bonne réponse après ${x.tries.length} erreur${x.tries.length > 1 ? 's' : ''} (pas de point).</b> `) + `${it.exp || ''} La barre montre les <b>${it.ans}</b> jeux qui remplissent exactement le support.`; }
+        if (x.done) { fb.hidden = false; fb.className = 'qz-fb ' + (x.ok ? 'ok' : 'late'); fb.innerHTML = (x.ok ? '<b class="res">✔ Bravo !</b> ' : `<b class="res">✔ Bonne réponse après ${x.tries.length} erreur${x.tries.length > 1 ? 's' : ''} (pas de point).</b> `) + `${it.exp || ''} La barre montre les <b>${it.ans}</b> jeux qui remplissent exactement le support.`; }
       }
       /* --- fin --- */
       function renderEnd() {
@@ -3349,10 +3355,34 @@ const FRISE_TOTAL = 14, FRISE_NEED = 12;
 
 /* ---- Brique sur mesure : la frise (glisser-déposer) ---- */
 const _pl = Engine.make('placement', { title: 'Évolution des systèmes (frise)', icon: '⏳', rows: [{ type: 'x', slots: Array.from({ length: FRISE_TOTAL }, () => ({})) }], passPct: 0.8 });
+/* Score de la frise : chaque emplacement compte au 1er essai où il est vérifié rempli (bon = point, faux = erreur).
+   La note se met à jour à chaque « Vérifier la frise », même si la frise n'est pas complète. */
+const friseCount = st => {
+  const t = st.tried || {}, k = Object.keys(t);
+  if (k.length) { const ok = k.filter(x => t[x] === 1).length; return { ok, err: k.length - ok, seen: k.length }; }
+  if (st.attempts > 0 && st.first != null) return { ok: st.first, err: FRISE_TOTAL - st.first, seen: FRISE_TOTAL };   // anciennes sauvegardes
+  return { ok: 0, err: 0, seen: 0 };
+};
 const friseBrick = Object.assign({}, _pl, {
+  fresh: () => ({ placements: {}, tried: {}, attempts: 0, first: null, best: 0, last: null }),
   clean(d) {
     d = d || {}; const f = d.placements && typeof d.placements === 'object' ? d.placements : {};
-    return { placements: f, attempts: +d.attempts || 0, first: d.first == null ? null : +d.first, best: +d.best || 0, last: d.last == null ? null : +d.last };
+    const tried = {}; if (d.tried && typeof d.tried === 'object') Object.keys(d.tried).slice(0, 60).forEach(k => { if (d.tried[k] === 0 || d.tried[k] === 1) tried[String(k).slice(0, 60)] = d.tried[k]; });
+    return { placements: f, tried, attempts: +d.attempts || 0, first: d.first == null ? null : +d.first, best: +d.best || 0, last: d.last == null ? null : +d.last };
+  },
+  progress(st) {
+    const c = friseCount(st), done = st.attempts > 0;
+    return { got: c.ok, max: FRISE_TOTAL, ratio: c.ok / FRISE_TOTAL, gate: st.best / FRISE_TOTAL, done: st.best >= FRISE_NEED, complete: done, label: done ? (c.err ? c.err + ' erreur' + (c.err > 1 ? 's' : '') : 'aucune erreur') : '' };
+  },
+  recap(st) {
+    const c = friseCount(st), f = st, pending = FRISE_TOTAL - c.seen;
+    return `<div class="rc-box"><h3>⏳ Évolution des systèmes (frise)</h3><ul>
+      <li><span>Vérifications effectuées</span><b>${f.attempts}</b></li>
+      <li><span>Bonnes réponses au premier essai</span><b>${f.attempts ? c.ok + ' / ' + FRISE_TOTAL : '—'}</b></li>
+      <li><span>Erreurs</span><b class="${c.err ? 'ko' : 'ok'}">${f.attempts ? c.err : '—'}</b></li>
+      ${pending > 0 && f.attempts ? `<li><span>Emplacements pas encore vérifiés</span><b>${pending}</b></li>` : ''}
+      <li><span>Dernier score</span><b>${f.attempts ? f.last + ' / ' + FRISE_TOTAL : '—'}</b></li>
+      <li><span>Seuil de réussite (${FRISE_NEED} / ${FRISE_TOTAL})</span><b class="${f.best >= FRISE_NEED ? 'ok' : 'ko'}">${f.best >= FRISE_NEED ? 'atteint' : 'non atteint'}</b></li></ul></div>`;
   },
   mount(ctx) {
     window.FRISE_EVENT = (type, p) => {
@@ -3360,14 +3390,17 @@ const friseBrick = Object.assign({}, _pl, {
       if (type === 'change') { f.placements = window.FRISE.get(); ctx.dirty(); }
       else if (type === 'reset') { f.placements = {}; ctx.dirty(); }
       else if (type === 'ask') return f.attempts > 0;
-      else if (type === 'resetScores') { f.attempts = 0; f.first = null; f.last = null; ctx.dirty(); }
-      else if (type === 'complete') {
+      else if (type === 'resetScores') { f.attempts = 0; f.first = null; f.last = null; f.tried = {}; ctx.dirty(); }
+      else if (type === 'check') {
         const wasOpen = ctx.unlocked('quizz');
-        f.attempts++; if (f.attempts === 1) f.first = p.ok;
-        f.best = Math.max(f.best, p.ok); f.last = p.ok; f.placements = window.FRISE.get();
+        f.tried = f.tried || {}; p.results.forEach(r => { if (r.filled && f.tried[r.key] == null) f.tried[r.key] = r.ok ? 1 : 0; });
+        f.attempts++; f.first = friseCount(f).ok; f.best = Math.max(f.best, p.ok); f.last = p.ok; f.placements = window.FRISE.get();
         ctx.changed();
-        if (p.ok >= FRISE_NEED) return ctx.unlocked('quizz') && !wasOpen ? '🎉 Tu as débloqué le Quizz !' : 'Le Quizz est débloqué.';
-        return `Il faut au moins ${FRISE_NEED} bonnes réponses sur ${FRISE_TOTAL} (80 %) pour débloquer le Quizz.`;
+        const c = friseCount(f), note = (c.ok / FRISE_TOTAL * 10).toFixed(1).replace('.', ',');
+        let m = ` Note de la frise : ${note} / 10 (${c.err} erreur${c.err > 1 ? 's' : ''}).`;
+        if (p.ok >= FRISE_NEED) m += ctx.unlocked('quizz') && !wasOpen ? ' 🎉 Tu as débloqué le Quizz !' : ' Le Quizz est débloqué.';
+        else m += ` Il faut au moins ${FRISE_NEED} bonnes réponses sur ${FRISE_TOTAL} (80 %) pour débloquer le Quizz.`;
+        return m;
       }
       return '';
     };
@@ -4413,15 +4446,17 @@ Engine.start(SUBJECT);
 
     /* ---------- Vérification ---------- */
     function check() {
-      let ok = 0, empty = 0;
+      let ok = 0, empty = 0; const results = [];
       slots.forEach(s => {
         s.classList.remove('ok', 'ko');
         const b = s.querySelector('.block');
         if (!b) { empty++; return; }
-        if (b.dataset.id === s.dataset.answer) { s.classList.add('ok'); ok++; } else s.classList.add('ko');
+        const good = b.dataset.id === s.dataset.answer;
+        results.push({ key: s.dataset.type + ':' + s.dataset.answer, filled: true, ok: good });
+        if (good) { s.classList.add('ok'); ok++; } else s.classList.add('ko');
       });
       const total = slots.length;
-      const extra = (empty === 0 && window.FRISE_EVENT) ? window.FRISE_EVENT('complete', { ok, total }) : '';
+      const extra = window.FRISE_EVENT ? window.FRISE_EVENT('check', { ok, total, empty, results }) : '';
       if (ok === total) {
         showMsg('good', `Parfait : les ${total} emplacements sont corrects !`);
         explain.classList.add('show');
@@ -4433,7 +4468,7 @@ Engine.start(SUBJECT);
         explain.classList.remove('show');
         showMsg('warn', `${ok} bloc(s) bien placé(s) sur ${total}. Les cases rouges sont à revoir : essaie de les échanger ou de les replacer.`);
       }
-      if (extra) msg.textContent += ' ' + extra;
+      if (extra) msg.textContent += extra;
     }
 
     function reset() {
